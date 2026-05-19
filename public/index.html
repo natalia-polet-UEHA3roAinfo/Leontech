@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LeonTech – Sistema de Garantías</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #161616;
+  --surface2: #1f1f1f;
+  --border: #2a2a2a;
+  --accent: #c0001a;
+  --accent2: #e8001f;
+  --text: #f0f0f0;
+  --text2: #ffffff;
+  --muted: #888888;
+  --gray: #3a3a3a;
+  --gray2: #555555;
+  --success: #22c55e;
+  --radius: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4,.brand{font-family:'Syne',sans-serif}
+body::before{content:'';position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(192,0,26,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(192,0,26,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.dot{position:absolute;border-radius:50%;opacity:.1;animation:float linear infinite}
+@keyframes float{0%{transform:translateY(100vh) scale(0)}100%{transform:translateY(-20vh) scale(1)}}
+.page{position:relative;z-index:1;min-height:100vh}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(13,13,13,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.brand{font-size:1.35rem;font-weight:800;letter-spacing:-0.5px;display:flex;align-items:center;gap:.6rem}
+.brand-leon{color:var(--accent)}.brand-tech{color:var(--text2)}
+.brand-sub{font-size:.7rem;color:var(--muted);font-family:'DM Sans';font-weight:300;letter-spacing:1.5px;text-transform:uppercase}
+.nav-actions{display:flex;gap:.75rem;align-items:center}
+#nav-user-name{color:var(--muted);font-size:.88rem}
+
+/* BUTTONS */
+.btn{padding:.6rem 1.3rem;border-radius:6px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;transition:.18s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary{background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.btn-primary:hover{background:var(--accent2)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:.4rem .9rem;font-size:.82rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* CARDS & FORMS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem}
+.form-group{margin-bottom:1.1rem}
+label{display:block;font-size:.76rem;color:var(--muted);margin-bottom:.4rem;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:.7rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none;transition:.18s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(192,0,26,.12)}
+input::placeholder{color:var(--gray2)}
+textarea{resize:vertical;min-height:80px}
+select option{background:var(--surface2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+/* AUTH */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;background:radial-gradient(ellipse at 50% 0%,rgba(192,0,26,.07) 0%,transparent 65%)}
+.auth-box{width:100%;max-width:430px}
+.auth-logo{text-align:center;margin-bottom:2rem}
+.auth-logo-mark{width:60px;height:60px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-family:'Syne';font-weight:800;font-size:1.3rem;color:#fff}
+.auth-logo h1{font-size:1.9rem;font-weight:800}
+.auth-logo h1 .r{color:var(--accent)}.auth-logo h1 .w{color:var(--text2)}
+.auth-logo p{color:var(--muted);font-size:.82rem;margin-top:.3rem;letter-spacing:.8px;text-transform:uppercase}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+.auth-tab{flex:1;padding:.75rem;text-align:center;cursor:pointer;font-family:'Syne';font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;border-bottom:2px solid transparent;transition:.18s}
+.auth-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-form{display:none}.auth-form.active{display:block}
+.auth-divider{text-align:center;margin:1.1rem 0;color:var(--gray2);font-size:.82rem;position:relative}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.auth-divider::before{left:0}.auth-divider::after{right:0}
+
+/* APP */
+#app-screen{display:none}
+
+/* HERO */
+.hero{padding:4.5rem 2rem 3rem;text-align:center;background:linear-gradient(180deg,rgba(192,0,26,.05) 0%,transparent 100%);border-bottom:1px solid var(--border)}
+.hero-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(192,0,26,.08);border:1px solid rgba(192,0,26,.2);color:var(--accent);padding:.3rem .85rem;border-radius:4px;font-size:.75rem;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:1.5rem}
+.hero h2{font-size:2.8rem;font-weight:800;margin-bottom:.7rem;line-height:1.1}
+.hero h2 span{color:var(--accent)}
+.hero p{color:var(--muted);margin-bottom:2.5rem;font-size:.95rem}
+.search-box{max-width:540px;margin:0 auto;display:flex;gap:.4rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.35rem .35rem .35rem 1.2rem;transition:.18s}
+.search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(192,0,26,.1)}
+.search-box input{border:none;background:transparent;padding:.5rem 0;font-size:.95rem;flex:1;outline:none;color:var(--text)}
+.search-box .btn{border-radius:5px;padding:.6rem 1.4rem}
+
+/* RESULT */
+.result-wrap{max-width:680px;margin:2rem auto;padding:0 2rem}
+.garantia-card{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.garantia-header{padding:1.4rem 1.75rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.garantia-header.vigente{background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(34,197,94,.02))}
+.garantia-header.vencida{background:linear-gradient(135deg,rgba(192,0,26,.08),rgba(192,0,26,.02))}
+.garantia-estado{display:flex;align-items:center;gap:.5rem;font-family:'Syne';font-size:1.1rem;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .8rem;border-radius:4px;font-size:.76rem;font-weight:600}
+.badge-success{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.2)}
+.badge-danger{background:rgba(192,0,26,.1);color:#ff3344;border:1px solid rgba(192,0,26,.25)}
+.garantia-body{padding:1.75rem;display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;background:var(--surface)}
+.info-item label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.25rem;display:block}
+.info-item span{font-size:.92rem;font-weight:500;color:var(--text2)}
+.dias-restantes{font-size:2rem;font-weight:800;font-family:'Syne';color:#22c55e}
+.dias-restantes.rojo{color:#ff3344}
+
+/* DASHBOARD */
+.dashboard{max-width:1180px;margin:0 auto;padding:2rem}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.stat-num{font-family:'Syne';font-size:2.3rem;font-weight:800;color:var(--text2)}
+.stat-num.green{color:#22c55e}.stat-num.red{color:#ff3344}
+.stat-label{color:var(--muted);font-size:.78rem;margin-top:.2rem;text-transform:uppercase;letter-spacing:.5px}
+.stat-icon{position:absolute;top:1.1rem;right:1.1rem;font-size:1.4rem;opacity:.25}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+thead{background:var(--surface2)}
+th{padding:.8rem 1rem;text-align:left;font-family:'Syne';font-size:.7rem;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+td{padding:.8rem 1rem;border-top:1px solid var(--border)}
+tr:hover td{background:rgba(255,255,255,.018)}
+.status-pill{display:inline-block;padding:.22rem .7rem;border-radius:4px;font-size:.75rem;font-weight:600}
+.pill-green{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.2)}
+.pill-red{background:rgba(192,0,26,.1);color:#ff3344;border:1px solid rgba(192,0,26,.2)}
+.pill-gray{background:rgba(107,114,128,.1);color:var(--muted);border:1px solid var(--border)}
+
+/* SIDEBAR */
+.app-layout{display:flex;min-height:calc(100vh - 62px)}
+.sidebar{width:225px;background:var(--surface);border-right:1px solid var(--border);padding:1rem 0;flex-shrink:0}
+.sidebar-header{padding:.75rem 1.25rem 1rem;border-bottom:1px solid var(--border);margin-bottom:.5rem}
+.sidebar-header span{font-size:.68rem;color:var(--gray2);text-transform:uppercase;letter-spacing:1px}
+.sidebar-item{display:flex;align-items:center;gap:.7rem;padding:.65rem 1.25rem;cursor:pointer;color:var(--muted);font-size:.875rem;transition:.15s;border-left:3px solid transparent}
+.sidebar-item:hover{color:var(--text);background:rgba(255,255,255,.025)}
+.sidebar-item.active{color:#fff;border-left-color:var(--accent);background:rgba(192,0,26,.07)}
+.sidebar-icon{font-size:.95rem;width:18px;text-align:center;flex-shrink:0}
+.main-content{flex:1;overflow:auto;background:var(--bg)}
+
+/* SECTIONS */
+.section{display:none}.section.active{display:block}
+
+/* PAGE HEADER */
+.page-header{padding:1.75rem 2rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface)}
+.page-header-inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.red-line{width:36px;height:3px;background:var(--accent);border-radius:2px;margin-bottom:.75rem}
+.section-title{font-family:'Syne';font-size:1.2rem;font-weight:700;color:var(--text2)}
+.section-subtitle{color:var(--muted);font-size:.82rem;margin-top:.2rem}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(6px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:540px;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:1.4rem 1.75rem;border-bottom:1px solid var(--border)}
+.modal-header h3{font-size:1rem;font-weight:700;color:var(--text2)}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.3rem;transition:.15s}
+.modal-close:hover{color:var(--accent)}
+.modal-body{padding:1.75rem}
+
+/* TOASTS */
+#toast-container{position:fixed;top:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem}
+.toast{padding:.75rem 1.1rem;border-radius:6px;font-size:.85rem;max-width:310px;animation:slideIn .25s ease;border-left:3px solid}
+.toast-success{background:#091a0f;color:#86efac;border-color:#22c55e}
+.toast-error{background:#160508;color:#fca5a5;border-color:var(--accent)}
+.toast-info{background:#141414;color:#d1d5db;border-color:var(--gray)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* MISC */
+.empty{text-align:center;padding:3rem;color:var(--muted);font-size:.88rem}
+.spinner{width:30px;height:30px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:2rem auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* STEP HEADER */
+.step-head{display:flex;align-items:center;gap:.75rem;padding:.9rem 0;border-bottom:1px solid var(--border);margin-bottom:1.1rem}
+.step-icon{width:34px;height:34px;background:rgba(192,0,26,.12);border:1px solid rgba(192,0,26,.25);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.step-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.step-title{font-weight:600;font-size:.9rem;color:var(--text2)}
+
+@media(max-width:768px){
+  .form-row{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .garantia-body{grid-template-columns:1fr}
+  .hero h2{font-size:2rem}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .dashboard{padding:1rem}
+}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+
+<!-- AUTH -->
+<div id="auth-screen" class="page">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">LT</div>
+      <h1><span class="r">LEON</span><span class="w">TECH</span></h1>
+      <p>Sistema de Garantías Oficial</p>
+    </div>
+    <div class="card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login')">Iniciar Sesión</div>
+        <div class="auth-tab" onclick="switchAuthTab('registro')">Nuevo Usuario</div>
+      </div>
+      <div id="tab-login" class="auth-form active">
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="login-correo" placeholder="tu@correo.com" autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.85rem" onclick="doLogin()">Ingresar</button>
+        <div class="auth-divider">o</div>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="consultarSinLogin()">🔍 Consultar garantía sin cuenta</button>
+      </div>
+      <div id="tab-registro" class="auth-form">
+        <div class="form-row">
+          <div class="form-group"><label>Nombre completo *</label><input type="text" id="reg-nombre" placeholder="Juan Pérez"/></div>
+          <div class="form-group"><label>Cédula / RUC *</label><input type="text" id="reg-cedula" placeholder="1234567890"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Teléfono</label><input type="tel" id="reg-telefono" placeholder="0999000000"/></div>
+          <div class="form-group"><label>Correo *</label><input type="email" id="reg-correo" placeholder="tu@correo.com"/></div>
+        </div>
+        <div class="form-group"><label>Contraseña *</label><input type="password" id="reg-password" placeholder="Mínimo 6 caracteres"/></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.85rem" onclick="doRegistro()">Crear cuenta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen" class="page">
+  <nav>
+    <div class="brand"><span class="brand-leon">LEON</span><span class="brand-tech">TECH</span><span class="brand-sub">garantías</span></div>
+    <div class="nav-actions">
+      <span id="nav-user-name"></span>
+      <div style="width:1px;height:18px;background:var(--border)"></div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Salir →</button>
+    </div>
+  </nav>
+
+  <!-- CLIENTE -->
+  <div id="vista-cliente">
+    <div class="hero">
+      <div class="hero-badge">🛡️ Sistema Oficial LeonTech</div>
+      <h2>Consulta tu <span>Garantía</span></h2>
+      <p>Ingresa el número de serie o código de tu equipo</p>
+      <div class="search-box">
+        <input type="text" id="buscar-serie" placeholder="Número de serie o código del equipo…" onkeydown="if(event.key==='Enter')buscarGarantia()"/>
+        <button class="btn btn-primary" onclick="buscarGarantia()">Verificar</button>
+      </div>
+    </div>
+    <div id="resultado-garantia" class="result-wrap"></div>
+    <div style="max-width:940px;margin:0 auto;padding:0 2rem 3rem">
+      <div class="section-header">
+        <div><div class="red-line"></div><h3 class="section-title">Mis Equipos</h3></div>
+      </div>
+      <div id="mis-garantias-list"><div class="spinner"></div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="vista-admin" style="display:none">
+    <div class="app-layout">
+      <div class="sidebar">
+        <div class="sidebar-header"><span>Panel Admin</span></div>
+        <div class="sidebar-item active" onclick="showSection('inicio')"><span class="sidebar-icon">🏠</span> Inicio</div>
+        <div class="sidebar-item" onclick="showSection('garantias-list')"><span class="sidebar-icon">🛡️</span> Garantías</div>
+        <div class="sidebar-item" onclick="showSection('clientes-list')"><span class="sidebar-icon">👤</span> Clientes</div>
+        <div class="sidebar-item" onclick="showSection('registro-equipo')"><span class="sidebar-icon">➕</span> Registrar Equipo</div>
+        <div class="sidebar-item" onclick="showSection('consulta-pub')"><span class="sidebar-icon">🔍</span> Consultar</div>
+      </div>
+      <div class="main-content">
+
+        <!-- INICIO -->
+        <div id="section-inicio" class="section active">
+          <div class="page-header">
+            <div class="page-header-inner">
+              <div><div class="red-line"></div><h2 class="section-title">Inicio</h2><p class="section-subtitle">Resumen general del sistema</p></div>
+              <button class="btn btn-primary btn-sm" onclick="showSection('registro-equipo')">+ Registrar Equipo</button>
+            </div>
+          </div>
+          <div class="dashboard">
+            <div class="stats-grid" id="stats-grid"><div class="spinner"></div></div>
+            <div class="section-header" style="margin-top:2rem">
+              <div><div class="red-line"></div><h3 class="section-title">Últimas Garantías</h3></div>
+            </div>
+            <div class="table-wrap" id="tabla-ultimas"></div>
+          </div>
+        </div>
+
+        <!-- GARANTÍAS -->
+        <div id="section-garantias-list" class="section">
+          <div class="page-header">
+            <div class="page-header-inner">
+              <div><div class="red-line"></div><h2 class="section-title">Garantías</h2><p class="section-subtitle">Todas las garantías registradas</p></div>
+              <button class="btn btn-primary btn-sm" onclick="showSection('registro-equipo')">+ Registrar equipo</button>
+            </div>
+          </div>
+          <div class="dashboard"><div class="table-wrap" id="tabla-garantias"></div></div>
+        </div>
+
+        <!-- CLIENTES -->
+        <div id="section-clientes-list" class="section">
+          <div class="page-header">
+            <div class="page-header-inner">
+              <div><div class="red-line"></div><h2 class="section-title">Clientes</h2><p class="section-subtitle">Clientes registrados en el sistema</p></div>
+            </div>
+          </div>
+          <div class="dashboard"><div class="table-wrap" id="tabla-clientes"></div></div>
+        </div>
+
+        <!-- REGISTRAR EQUIPO -->
+        <div id="section-registro-equipo" class="section">
+          <div class="page-header">
+            <div class="page-header-inner">
+              <div><div class="red-line"></div><h2 class="section-title">Registrar Equipo</h2><p class="section-subtitle">Registra un equipo y crea su garantía</p></div>
+            </div>
+          </div>
+          <div class="dashboard">
+            <div class="card" style="max-width:680px">
+              <div class="step-head"><div class="step-icon">👤</div><div><div class="step-label">Paso 1</div><div class="step-title">Datos del cliente</div></div></div>
+              <div class="form-group">
+                <label>Correo del cliente *</label>
+                <input type="email" id="eq-cliente-correo" placeholder="correo@cliente.com (debe estar registrado)"/>
+              </div>
+
+              <div class="step-head" style="margin-top:1rem"><div class="step-icon">💻</div><div><div class="step-label">Paso 2</div><div class="step-title">Datos del equipo</div></div></div>
+              <div class="form-row">
+                <div class="form-group"><label>Código del equipo *</label><input type="text" id="eq-codigo" placeholder="LT-2024-001"/></div>
+                <div class="form-group"><label>Número de serie *</label><input type="text" id="eq-serie" placeholder="SN12345678"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Marca *</label><input type="text" id="eq-marca" placeholder="Lenovo, HP, Dell…"/></div>
+                <div class="form-group"><label>Modelo *</label><input type="text" id="eq-modelo" placeholder="ThinkPad X1 Carbon"/></div>
+              </div>
+              <div class="form-group"><label>Descripción</label><textarea id="eq-desc" placeholder="Detalles adicionales…"></textarea></div>
+
+              <div class="step-head" style="margin-top:1rem"><div class="step-icon">🛡️</div><div><div class="step-label">Paso 3</div><div class="step-title">Garantía</div></div></div>
+              <div class="form-row">
+                <div class="form-group"><label>Fecha de compra *</label><input type="date" id="eq-fecha-compra"/></div>
+                <div class="form-group"><label>Meses de garantía *</label>
+                  <select id="eq-meses">
+                    <option value="3">3 meses</option>
+                    <option value="6">6 meses</option>
+                    <option value="12" selected>12 meses (1 año)</option>
+                    <option value="24">24 meses (2 años)</option>
+                    <option value="36">36 meses (3 años)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label>Notas</label><textarea id="eq-notas" placeholder="Condiciones especiales…"></textarea></div>
+              <div id="fecha-preview" style="padding:.8rem 1rem;background:rgba(192,0,26,.05);border:1px solid rgba(192,0,26,.18);border-radius:6px;margin-bottom:1.25rem;font-size:.87rem;color:var(--muted);display:none">
+                📅 Fecha de vencimiento: <strong id="fecha-prev-val" style="color:var(--accent)"></strong>
+              </div>
+              <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.85rem" onclick="registrarEquipo()">✓ Registrar equipo y garantía</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONSULTAR -->
+        <div id="section-consulta-pub" class="section">
+          <div class="page-header">
+            <div class="page-header-inner">
+              <div><div class="red-line"></div><h2 class="section-title">Consultar Garantía</h2><p class="section-subtitle">Busca por número de serie o código</p></div>
+            </div>
+          </div>
+          <div class="dashboard">
+            <div class="search-box" style="max-width:480px;margin-bottom:2rem">
+              <input type="text" id="admin-buscar" placeholder="Número de serie o código…" onkeydown="if(event.key==='Enter')buscarGarantiaAdmin()"/>
+              <button class="btn btn-primary" onclick="buscarGarantiaAdmin()">Buscar</button>
+            </div>
+            <div id="resultado-admin"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-consulta" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔍 Consultar Garantía</h3>
+      <button class="modal-close" onclick="closeModal('modal-consulta')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Número de serie o código del equipo</label>
+        <input type="text" id="modal-serie" placeholder="Ej: SN12345678" onkeydown="if(event.key==='Enter')buscarPublico()"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="buscarPublico()">Verificar garantía</button>
+      <div id="modal-resultado" style="margin-top:1.5rem"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+let currentUser=null;
+
+(function(){
+  const c=document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');d.className='dot';
+    const s=Math.random()*4+2;
+    d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${Math.random()>.55?'#c0001a':'#ffffff'};animation-duration:${10+Math.random()*14}s;animation-delay:${Math.random()*12}s`;
+    c.appendChild(d);
+  }
+})();
+
+async function init(){
+  try{
+    const res=await fetch('/api/auth/me',{credentials:'include'});
+    if(res.ok){currentUser=await res.json();showApp();}else showAuth();
+  }catch{showAuth();}
+}
+
+function showAuth(){document.getElementById('auth-screen').style.display='flex';document.getElementById('app-screen').style.display='none';}
+function showApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  document.getElementById('nav-user-name').textContent=currentUser.nombre;
+  if(currentUser.rol==='admin'){
+    document.getElementById('vista-admin').style.display='block';
+    document.getElementById('vista-cliente').style.display='none';
+    loadStats();loadGarantias();loadClientes();
+  }else{
+    document.getElementById('vista-cliente').style.display='block';
+    document.getElementById('vista-admin').style.display='none';
+    loadMisGarantias();
+  }
+}
+
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='registro')));
+  document.getElementById('tab-login').classList.toggle('active',tab==='login');
+  document.getElementById('tab-registro').classList.toggle('active',tab==='registro');
+}
+
+async function doLogin(){
+  const correo=document.getElementById('login-correo').value.trim();
+  const password=document.getElementById('login-password').value;
+  if(!correo||!password)return toast('Completa todos los campos','error');
+  try{
+    const res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({correo,password})});
+    const data=await res.json();
+    if(!res.ok)return toast(data.error,'error');
+    currentUser=data.usuario;toast('Bienvenido, '+currentUser.nombre,'success');showApp();
+  }catch{toast('Error de conexión','error');}
+}
+
+async function doRegistro(){
+  const nombre=document.getElementById('reg-nombre').value.trim();
+  const cedula=document.getElementById('reg-cedula').value.trim();
+  const telefono=document.getElementById('reg-telefono').value.trim();
+  const correo=document.getElementById('reg-correo').value.trim();
+  const password=document.getElementById('reg-password').value;
+  if(!nombre||!cedula||!correo||!password)return toast('Completa los campos obligatorios (*)','error');
+  if(password.length<6)return toast('La contraseña debe tener al menos 6 caracteres','error');
+  try{
+    const res=await fetch('/api/auth/registro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre,cedula,telefono,correo,password})});
+    const data=await res.json();
+    if(!res.ok)return toast(data.error,'error');
+    toast('¡Cuenta creada! Ahora inicia sesión','success');
+    switchAuthTab('login');document.getElementById('login-correo').value=correo;
+  }catch{toast('Error al registrar','error');}
+}
+
+async function doLogout(){
+  await fetch('/api/auth/logout',{method:'POST',credentials:'include'});
+  currentUser=null;showAuth();
+}
+
+function consultarSinLogin(){openModal('modal-consulta');}
+
+async function buscarGarantia(){
+  const serie=document.getElementById('buscar-serie').value.trim();
+  if(!serie)return toast('Ingresa un número de serie','error');
+  const el=document.getElementById('resultado-garantia');
+  el.innerHTML='<div class="spinner"></div>';
+  const data=await consultarAPI(serie);
+  el.innerHTML=data?renderGarantiaCard(data):`<div class="card" style="text-align:center;padding:2rem"><span style="font-size:2rem">❌</span><p style="color:#ff3344;margin-top:.75rem;font-weight:500">Equipo no encontrado</p><p style="color:var(--muted);font-size:.82rem;margin-top:.2rem">Verifica el número de serie o código</p></div>`;
+}
+
+async function buscarGarantiaAdmin(){
+  const serie=document.getElementById('admin-buscar').value.trim();
+  if(!serie)return;
+  const el=document.getElementById('resultado-admin');
+  el.innerHTML='<div class="spinner"></div>';
+  const data=await consultarAPI(serie);
+  el.innerHTML=data?renderGarantiaCard(data):`<div class="card" style="text-align:center;padding:2rem"><p style="color:#ff3344">Equipo no encontrado</p></div>`;
+}
+
+async function buscarPublico(){
+  const serie=document.getElementById('modal-serie').value.trim();
+  if(!serie)return;
+  const el=document.getElementById('modal-resultado');
+  el.innerHTML='<div class="spinner"></div>';
+  const data=await consultarAPI(serie);
+  el.innerHTML=data?renderGarantiaCard(data):`<p style="color:#ff3344;text-align:center;padding:1rem">Equipo no encontrado</p>`;
+}
+
+async function consultarAPI(serie){
+  try{
+    const res=await fetch(`/api/garantias/consultar?serie=${encodeURIComponent(serie)}`,{credentials:'include'});
+    if(!res.ok)return null;return await res.json();
+  }catch{return null;}
+}
+
+function renderGarantiaCard(d){
+  const v=d.estado_actual==='vigente';
+  const dias=parseInt(d.dias_restantes)||0;
+  const diasTxt=v?`${dias} día${dias!==1?'s':''} restante${dias!==1?'s':''}`:`Venció hace ${Math.abs(dias)} día${Math.abs(dias)!==1?'s':''}`;
+  return `<div class="garantia-card">
+    <div class="garantia-header ${d.estado_actual}">
+      <div class="garantia-estado">${v?'🛡️':'⚠️'} Garantía ${v?'<span style="color:#22c55e">VIGENTE</span>':'<span style="color:#ff3344">VENCIDA</span>'}</div>
+      <span class="badge ${v?'badge-success':'badge-danger'}">● ${v?'Activa':'Vencida'}</span>
+    </div>
+    <div class="garantia-body">
+      <div class="info-item"><label>Equipo</label><span>${d.marca} ${d.modelo}</span></div>
+      <div class="info-item"><label>Código</label><span>${d.codigo}</span></div>
+      <div class="info-item"><label>N° de Serie</label><span>${d.numero_serie}</span></div>
+      <div class="info-item"><label>Cliente</label><span>${d.cliente_nombre}</span></div>
+      <div class="info-item"><label>Fecha de compra</label><span>${formatFecha(d.fecha_compra)}</span></div>
+      <div class="info-item"><label>Vence</label><span>${formatFecha(d.fecha_vencimiento)}</span></div>
+      <div class="info-item" style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:1rem;margin-top:.1rem">
+        <label>${v?'Tiempo restante':'Estado'}</label>
+        <span class="${v?'dias-restantes':'dias-restantes rojo'}">${diasTxt}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function loadMisGarantias(){
+  const el=document.getElementById('mis-garantias-list');
+  try{
+    const res=await fetch('/api/garantias/mis-garantias',{credentials:'include'});
+    const rows=await res.json();
+    if(!rows.length){el.innerHTML='<p class="empty">No tienes equipos registrados aún.</p>';return;}
+    el.innerHTML=`<div class="table-wrap">${buildGarantiasTable(rows)}</div>`;
+  }catch{el.innerHTML='<p class="empty">Error al cargar</p>';}
+}
+
+async function loadStats(){
+  const el=document.getElementById('stats-grid');
+  try{
+    const res=await fetch('/api/admin/stats',{credentials:'include'});
+    const s=await res.json();
+    el.innerHTML=`
+      <div class="stat-card"><span class="stat-icon">👥</span><div class="stat-num">${s.total_clientes}</div><div class="stat-label">Clientes</div></div>
+      <div class="stat-card"><span class="stat-icon">🛡️</span><div class="stat-num">${s.total_garantias}</div><div class="stat-label">Garantías totales</div></div>
+      <div class="stat-card"><span class="stat-icon">✅</span><div class="stat-num green">${s.garantias_vigentes}</div><div class="stat-label">Vigentes</div></div>
+      <div class="stat-card"><span class="stat-icon">⚠️</span><div class="stat-num red">${s.garantias_vencidas}</div><div class="stat-label">Vencidas</div></div>`;
+  }catch{}
+}
+
+async function loadGarantias(){
+  try{
+    const res=await fetch('/api/admin/garantias',{credentials:'include'});
+    const rows=await res.json();
+    document.getElementById('tabla-garantias').innerHTML=buildGarantiasTable(rows,true)||'<p class="empty">Sin registros</p>';
+    document.getElementById('tabla-ultimas').innerHTML=buildGarantiasTable(rows.slice(0,5),true)||'';
+  }catch{}
+}
+
+async function loadClientes(){
+  try{
+    const res=await fetch('/api/admin/clientes',{credentials:'include'});
+    const rows=await res.json();
+    if(!rows.length){document.getElementById('tabla-clientes').innerHTML='<p class="empty">Sin clientes</p>';return;}
+    document.getElementById('tabla-clientes').innerHTML=`<table><thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Teléfono</th><th>Correo</th><th>Registro</th></tr></thead>
+    <tbody>${rows.map((r,i)=>`<tr><td style="color:var(--muted)">${i+1}</td><td><strong style="color:var(--text2)">${r.nombre}</strong></td><td>${r.cedula}</td><td>${r.telefono||'—'}</td><td>${r.correo}</td><td style="color:var(--muted)">${formatFecha(r.creado_en)}</td></tr>`).join('')}</tbody></table>`;
+  }catch{}
+}
+
+function buildGarantiasTable(rows,admin=false){
+  if(!rows||!rows.length)return '<p class="empty">Sin registros</p>';
+  return `<table><thead><tr><th>Equipo</th><th>N° Serie</th>${admin?'<th>Cliente</th>':''}<th>Compra</th><th>Vence</th><th>Estado</th>${admin?'<th></th>':''}</tr></thead>
+  <tbody>${rows.map(r=>{const v=r.estado_actual==='vigente';return`<tr>
+    <td><strong style="color:var(--text2)">${r.marca} ${r.modelo}</strong><br><small style="color:var(--muted)">${r.codigo}</small></td>
+    <td style="font-family:monospace;font-size:.83rem;color:var(--muted)">${r.numero_serie}</td>
+    ${admin?`<td><span style="color:var(--text2)">${r.cliente||''}</span><br><small style="color:var(--muted)">${r.cedula||''}</small></td>`:''}
+    <td style="color:var(--muted)">${formatFecha(r.fecha_compra)}</td>
+    <td style="color:var(--muted)">${formatFecha(r.fecha_vencimiento)}</td>
+    <td><span class="status-pill ${v?'pill-green':'pill-red'}">${v?'✓ Vigente':'✗ Vencida'}</span></td>
+    ${admin?`<td><button class="btn btn-ghost btn-sm" onclick="anularGarantia(${r.id})" style="font-size:.76rem">Anular</button></td>`:''}
+  </tr>`;}).join('')}</tbody></table>`;
+}
+
+async function registrarEquipo(){
+  const body={
+    cliente_correo:document.getElementById('eq-cliente-correo').value.trim(),
+    codigo:document.getElementById('eq-codigo').value.trim(),
+    marca:document.getElementById('eq-marca').value.trim(),
+    modelo:document.getElementById('eq-modelo').value.trim(),
+    numero_serie:document.getElementById('eq-serie').value.trim(),
+    descripcion:document.getElementById('eq-desc').value.trim(),
+    fecha_compra:document.getElementById('eq-fecha-compra').value,
+    meses_garantia:parseInt(document.getElementById('eq-meses').value),
+    notas:document.getElementById('eq-notas').value.trim()
+  };
+  if(!body.cliente_correo||!body.codigo||!body.marca||!body.modelo||!body.numero_serie||!body.fecha_compra)
+    return toast('Completa todos los campos obligatorios (*)','error');
+  try{
+    const res=await fetch('/api/admin/registrar-equipo-garantia',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(body)});
+    const data=await res.json();
+    if(!res.ok)return toast(data.error,'error');
+    toast('✅ Equipo registrado. Vence: '+formatFecha(data.fecha_vencimiento),'success');
+    ['eq-cliente-correo','eq-codigo','eq-marca','eq-modelo','eq-serie','eq-desc','eq-notas','eq-fecha-compra'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('fecha-preview').style.display='none';
+    loadStats();loadGarantias();
+  }catch{toast('Error al registrar','error');}
+}
+
+async function anularGarantia(id){
+  if(!confirm('¿Anular esta garantía?'))return;
+  const res=await fetch(`/api/admin/garantias/${id}/anular`,{method:'PATCH',credentials:'include'});
+  if(res.ok){toast('Garantía anulada','info');loadGarantias();loadStats();}
+}
+
+function showSection(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  const sec=document.getElementById('section-'+name);
+  if(sec)sec.classList.add('active');
+  if(event&&event.currentTarget)event.currentTarget.classList.add('active');
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const fe=document.getElementById('eq-fecha-compra');
+  const me=document.getElementById('eq-meses');
+  if(fe){
+    const upd=()=>{
+      if(!fe.value)return document.getElementById('fecha-preview').style.display='none';
+      const d=new Date(fe.value+'T12:00:00');d.setMonth(d.getMonth()+parseInt(me.value));
+      document.getElementById('fecha-prev-val').textContent=d.toLocaleDateString('es-EC',{day:'2-digit',month:'long',year:'numeric'});
+      document.getElementById('fecha-preview').style.display='block';
+    };
+    fe.addEventListener('change',upd);me.addEventListener('change',upd);
+  }
+  init();
+});
+
+function formatFecha(f){
+  if(!f)return '—';
+  try{return new Date(f+'T12:00:00').toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric'});}
+  catch{return f;}
+}
+
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className=`toast toast-${type}`;el.textContent=msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),4000);
+}
+</script>
+</body>
+</html>
